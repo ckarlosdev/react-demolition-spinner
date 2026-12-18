@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spinner de demolición</title>
+  <link rel="stylesheet" href="../src/styles.css" />
+  <style>
+    :root { color-scheme: light; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #f4f1ec;
+      color: #1f2328;
+      transition: background .3s, color .3s;
+    }
+    body.dark { background: #16191d; color: #e8e4dc; }
+    body.dark .dspin { color: #e8e4dc; --dspin-bg: #16191d; --dspin-metal: #3a4148; --dspin-ground: #8a7a69; }
+
+    main { display: grid; justify-items: center; gap: 2rem; padding: 2rem; }
+
+    .controls {
+      display: flex; flex-wrap: wrap; gap: .75rem 1.25rem;
+      align-items: center; justify-content: center;
+      font-size: .9rem;
+    }
+    .seg { display: inline-flex; border: 1px solid currentColor; border-radius: 999px; overflow: hidden; }
+    .seg button {
+      border: 0; background: transparent; color: inherit; font: inherit;
+      padding: .35rem .9rem; cursor: pointer; opacity: .6;
+    }
+    .seg button[aria-pressed="true"] { background: currentColor; opacity: 1; }
+    .seg button[aria-pressed="true"] span { color: #f4f1ec; }
+    body.dark .seg button[aria-pressed="true"] span { color: #16191d; }
+    label { display: inline-flex; align-items: center; gap: .5rem; }
+
+    /* congelar en un instante: index.html?t=1.2 (segundos) — útil para revisar fotogramas */
+    .dspin--frozen, .dspin--frozen * {
+      animation-play-state: paused !important;
+      animation-delay: calc(var(--dspin-t) * -1) !important;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- ============ SPINNER: copia desde aquí ============ -->
+    <div class="dspin" id="spinner" role="status" aria-live="polite">
+      <svg viewBox="0 0 200 112" aria-hidden="true">
+        <defs>
+          <clipPath id="dspin-above-ground">
+            <rect x="0" y="0" width="200" height="100" />
+          </clipPath>
+        </defs>
+
+        <g class="dspin-scene">
+          <!-- Edificio: 3 pisos, cada uno partido en trozos que caen -->
+          <g clip-path="url(#dspin-above-ground)">
+            <g class="dspin-building">
+              <g class="dspin-floor dspin-floor-1">
+                <g class="dspin-piece dspin-piece--l">
+                  <rect class="dspin-wall" x="122" y="82" width="17" height="18" />
+                  <rect class="dspin-slab" x="122" y="82" width="17" height="2" />
+                  <rect class="dspin-win" x="126.5" y="87" width="8" height="8" />
+                </g>
+                <g class="dspin-piece dspin-piece--c">
+                  <rect class="dspin-wall" x="139" y="82" width="16" height="18" />
+                  <rect class="dspin-slab" x="139" y="82" width="16" height="2" />
+                  <rect class="dspin-win" x="143" y="88" width="8" height="12" />
+                </g>
+                <g class="dspin-piece dspin-piece--r">
+                  <rect class="dspin-wall" x="155" y="82" width="17" height="18" />
+                  <rect class="dspin-slab" x="155" y="82" width="17" height="2" />
+                  <rect class="dspin-win" x="159.5" y="87" width="8" height="8" />
+                </g>
+              </g>
+
+              <g class="dspin-floor dspin-floor-2">
+                <g class="dspin-piece dspin-piece--l">
+                  <rect class="dspin-wall" x="122" y="64" width="17" height="18" />
+                  <rect class="dspin-slab" x="122" y="64" width="17" height="2" />
+                  <rect class="dspin-win" x="126.5" y="69" width="8" height="8" />
+                </g>
+                <g class="dspin-piece dspin-piece--c">
+                  <rect class="dspin-wall" x="139" y="64" width="16" height="18" />
+                  <rect class="dspin-slab" x="139" y="64" width="16" height="2" />
+                  <rect class="dspin-win" x="143" y="69" width="8" height="8" />
+                </g>
+                <g class="dspin-piece dspin-piece--r">
+                  <rect class="dspin-wall" x="155" y="64" width="17" height="18" />
+                  <rect class="dspin-slab" x="155" y="64" width="17" height="2" />
+                  <rect class="dspin-win" x="159.5" y="69" width="8" height="8" />
+                </g>
+              </g>
+
+              <g class="dspin-floor dspin-floor-3">
+                <g class="dspin-piece dspin-piece--l">
+                  <rect class="dspin-wall" x="122" y="46" width="17" height="18" />
+                  <rect class="dspin-win" x="126.5" y="51" width="8" height="8" />
+                </g>
+                <g class="dspin-piece dspin-piece--c">
+                  <rect class="dspin-wall" x="139" y="46" width="16" height="18" />
+                  <rect class="dspin-win" x="143" y="51" width="8" height="8" />
+                </g>
+                <g class="dspin-piece dspin-piece--r">
+                  <rect class="dspin-wall" x="155" y="46" width="17" height="18" />
+                  <rect class="dspin-win" x="159.5" y="51" width="8" height="8" />
+                </g>
+                <g class="dspin-piece dspin-piece--roof">
+                  <rect class="dspin-slab" x="120" y="42" width="54" height="4" rx="1" />
+                  <rect class="dspin-slab" x="128" y="34" width="10" height="8" rx="1.5" />
+                  <rect class="dspin-slab" x="161" y="32" width="1.6" height="10" />
+                </g>
+              </g>
+            </g>
+          </g>
+
+          <!-- Escombros acumulados -->
+          <path class="dspin-rubble"
+                d="M110,100 Q116,94 124,95 L129,90 L135,93 Q142,86 149,91 L155,88 L161,93 Q169,91 176,96 L184,100 Z" />
+
+          <!-- Excavadora -->
+          <g class="dspin-excavator">
+            <!-- humo del escape -->
+            <g class="dspin-smoke">
+              <circle cx="20.5" cy="54" r="2.4" />
+              <circle cx="20.5" cy="54" r="2.4" />
+            </g>
+
+            <!-- orugas -->
+            <rect class="dspin-metal" x="14" y="88" width="60" height="12" rx="6" />
+            <circle class="dspin-wheel" cx="21" cy="94" r="3.2" />
+            <circle class="dspin-wheel" cx="32" cy="94" r="2.6" />
+            <circle class="dspin-wheel" cx="44" cy="94" r="2.6" />
+            <circle class="dspin-wheel" cx="56" cy="94" r="2.6" />
+            <circle class="dspin-wheel" cx="67" cy="94" r="3.2" />
+
+            <!-- torreta y cuerpo -->
+            <rect class="dspin-machine-dark" x="24" y="83" width="42" height="6" />
+            <rect class="dspin-metal" x="19" y="57" width="3" height="10" rx="1" />
+            <path class="dspin-machine" d="M16,70 Q16,66 20,66 H66 Q70,66 70,70 V83 H16 Z" />
+            <rect class="dspin-machine-dark" x="16" y="75" width="10" height="8" />
+
+            <!-- cabina -->
+            <path class="dspin-machine" d="M28,66 V46 Q28,44 30,44 H44 L52,57 V66 Z" />
+            <path class="dspin-glass" d="M31,47.5 H43 L49,57.5 V62 H31 Z" />
+
+            <!-- pluma (boom) -> brazo (stick) -> cucharón (bucket) -->
+            <g class="dspin-boom">
+              <path class="dspin-arm" d="M58,70 Q68,40 92,38" />
+              <path class="dspin-rod" d="M63,60 L79,44" />
+              <g class="dspin-stick">
+                <path class="dspin-arm dspin-arm--thin" d="M92,38 L106,68" />
+                <g class="dspin-bucket">
+                  <path class="dspin-machine-dark"
+                        d="M104,63 L113,65 L119,75 L121,78.5 L117.5,78.2 L118,80 L109,80 Q101,76 104,63 Z" />
+                  <circle class="dspin-pin" cx="106" cy="68" r="1.6" />
+                </g>
+                <circle class="dspin-pin" cx="92" cy="38" r="2" />
+              </g>
+              <circle class="dspin-pin" cx="58" cy="70" r="2.2" />
+            </g>
+          </g>
+
+          <!-- Suelo -->
+          <rect class="dspin-ground" x="0" y="100" width="200" height="4" rx="2" />
+
+          <!-- Polvo y astillas del impacto -->
+          <g class="dspin-hit">
+            <g class="dspin-puff">
+              <circle cx="0" cy="0" r="6" />
+              <circle cx="-7" cy="3" r="5" />
+              <circle cx="7" cy="2" r="5" />
+              <circle cx="-3" cy="-5" r="4" />
+              <circle cx="4" cy="-4" r="4" />
+            </g>
+            <g class="dspin-chips">
+              <rect x="-1.2" y="-1.2" width="2.4" height="2.4" />
+              <rect x="-1.2" y="-1.2" width="2.4" height="2.4" />
+              <rect x="-1.5" y="-1.5" width="3" height="3" />
+              <rect x="-1.2" y="-1.2" width="2.4" height="2.4" />
+              <rect x="-1" y="-1" width="2" height="2" />
+            </g>
+          </g>
+
+          <!-- Nube de polvo final -->
+          <g class="dspin-dust-big">
+            <circle cx="0" cy="0" r="14" />
+            <circle cx="-16" cy="4" r="10" />
+            <circle cx="16" cy="4" r="10" />
+            <circle cx="-8" cy="-8" r="9" />
+            <circle cx="9" cy="-7" r="9" />
+          </g>
+        </g>
+      </svg>
+      <p class="dspin-label">Cargando<span>.</span><span>.</span><span>.</span></p>
+    </div>
+    <!-- ============ SPINNER: hasta aquí ============ -->
+
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Estilo">
+        <button data-style="color" aria-pressed="true"><span>Color</span></button>
+        <button data-style="silhouette" aria-pressed="false"><span>Silueta</span></button>
+      </div>
+      <div class="seg" role="group" aria-label="Fondo">
+        <button data-theme="light" aria-pressed="true"><span>Claro</span></button>
+        <button data-theme="dark" aria-pressed="false"><span>Oscuro</span></button>
+      </div>
+      <label>Duración
+        <input id="dur" type="range" min="3" max="9" step="0.5" value="5" />
+        <output id="durOut">5s</output>
+      </label>
+    </div>
+  </main>
+
+  <script>
+    const spinner = document.getElementById('spinner');
+
+    function pick(group, btn) {
+      group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn));
+    }
+
+    document.querySelectorAll('[data-style]').forEach(btn => btn.addEventListener('click', () => {
+      spinner.classList.toggle('dspin--silhouette', btn.dataset.style === 'silhouette');
+      pick(btn.parentElement, btn);
+    }));
+
+    document.querySelectorAll('[data-theme]').forEach(btn => btn.addEventListener('click', () => {
+      document.body.classList.toggle('dark', btn.dataset.theme === 'dark');
+      pick(btn.parentElement, btn);
+    }));
+
+    const dur = document.getElementById('dur');
+    const durOut = document.getElementById('durOut');
+    dur.addEventListener('input', () => {
+      spinner.style.setProperty('--dspin-dur', dur.value + 's');
+      durOut.textContent = dur.value + 's';
+    });
+
+    // ?t=segundos congela la animación en ese instante; ?style=silhouette, ?theme=dark
+    const params = new URLSearchParams(location.search);
+    if (params.has('t')) {
+      spinner.style.setProperty('--dspin-t', params.get('t') + 's');
+      spinner.classList.add('dspin--frozen');
+    }
+    if (params.get('style') === 'silhouette') document.querySelector('[data-style="silhouette"]').click();
+    if (params.get('theme') === 'dark') document.querySelector('[data-theme="dark"]').click();
+  </script>
+</body>
+</html>

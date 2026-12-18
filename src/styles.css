@@ -1,0 +1,365 @@
+/* ==========================================================================
+   Demolition Spinner — excavadora demoliendo un edificio (bucle infinito)
+   CSS puro + SVG inline. Sin dependencias.
+
+   Personalización (en .dspin o cualquier ancestro):
+     --dspin-dur        duración de un ciclo completo (default 5s)
+     --dspin-size       ancho del spinner (default 240px)
+   Variantes:
+     .dspin--silhouette  versión silueta monocromática (usa currentColor)
+   ========================================================================== */
+
+.dspin {
+  --dspin-dur: 5s;
+  --dspin-size: 240px;
+
+  --dspin-machine: #f2b705;
+  --dspin-machine-dark: #c98e00;
+  --dspin-metal: #2e3338;
+  --dspin-wheel: #6a737c;
+  --dspin-glass: #bfe3f2;
+  --dspin-building: #8e99a4;
+  --dspin-building-dark: #6c7783;
+  --dspin-window: #3e4a56;
+  --dspin-ground: #6b5b4b;
+  --dspin-dust: #c9b9a3;
+  --dspin-bg: #ffffff; /* color de fondo (usado en modo silueta para "recortar") */
+
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4em;
+  width: var(--dspin-size);
+  color: #1f2328;
+}
+
+.dspin svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* ---------- colores ---------- */
+.dspin .dspin-machine      { fill: var(--dspin-machine); }
+.dspin .dspin-machine-dark { fill: var(--dspin-machine-dark); }
+.dspin .dspin-metal        { fill: var(--dspin-metal); }
+.dspin .dspin-wheel        { fill: var(--dspin-wheel); }
+.dspin .dspin-glass        { fill: var(--dspin-glass); }
+.dspin .dspin-wall         { fill: var(--dspin-building); }
+.dspin .dspin-slab         { fill: var(--dspin-building-dark); }
+.dspin .dspin-win          { fill: var(--dspin-window); }
+.dspin .dspin-ground       { fill: var(--dspin-ground); }
+.dspin .dspin-rubble       { fill: var(--dspin-building-dark); }
+.dspin .dspin-puff circle,
+.dspin .dspin-dust-big circle,
+.dspin .dspin-smoke circle { fill: var(--dspin-dust); }
+.dspin .dspin-chips rect   { fill: var(--dspin-building-dark); }
+
+.dspin .dspin-arm {
+  fill: none;
+  stroke: var(--dspin-machine);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.dspin .dspin-arm--thin { stroke-width: 5; }
+.dspin .dspin-rod {
+  fill: none;
+  stroke: var(--dspin-metal);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.dspin .dspin-pin { fill: var(--dspin-metal); }
+
+/* ---------- variante silueta ---------- */
+.dspin--silhouette {
+  --dspin-machine: currentColor;
+  --dspin-machine-dark: currentColor;
+  --dspin-metal: currentColor;
+  --dspin-building: currentColor;
+  --dspin-building-dark: currentColor;
+  --dspin-ground: currentColor;
+  --dspin-dust: currentColor;
+  --dspin-glass: var(--dspin-bg);
+  --dspin-window: var(--dspin-bg);
+  --dspin-wheel: var(--dspin-bg);
+}
+.dspin--silhouette .dspin-building,
+.dspin--silhouette .dspin-rubble,
+.dspin--silhouette .dspin-chips { opacity: 0.5; }
+.dspin--silhouette .dspin-puff,
+.dspin--silhouette .dspin-dust-big,
+.dspin--silhouette .dspin-smoke { fill-opacity: 0.35; }
+.dspin--silhouette .dspin-pin { fill: var(--dspin-bg); }
+
+/* ---------- etiqueta ---------- */
+.dspin-label {
+  margin: 0;
+  font: 600 0.95rem/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: 0.04em;
+  color: inherit;
+}
+.dspin-label span {
+  display: inline-block;
+  animation: dspin-dots 1.2s infinite;
+}
+.dspin-label span:nth-child(2) { animation-delay: 0.2s; }
+.dspin-label span:nth-child(3) { animation-delay: 0.4s; }
+
+/* ==========================================================================
+   Pivotes (coordenadas del viewBox 0 0 200 112)
+   ========================================================================== */
+.dspin-scene,
+.dspin-boom,
+.dspin-stick,
+.dspin-bucket,
+.dspin-floor,
+.dspin-rubble,
+.dspin-hit,
+.dspin-dust-big { transform-box: view-box; }
+
+.dspin-boom   { transform-origin: 58px 70px; }
+.dspin-stick  { transform-origin: 92px 38px; }
+.dspin-bucket { transform-origin: 106px 68px; }
+
+.dspin-floor-1 { transform-origin: 147px 100px; }
+.dspin-floor-2 { transform-origin: 147px 82px; }
+.dspin-floor-3 { transform-origin: 147px 64px; }
+
+.dspin-rubble { transform-origin: 147px 100px; }
+
+.dspin-piece,
+.dspin-puff,
+.dspin-chips rect,
+.dspin-smoke circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.dspin-puff,
+.dspin-hit,
+.dspin-dust-big { transform-box: view-box; transform-origin: 0 0; }
+
+/* trayectoria de cada trozo al caer */
+.dspin-piece--l    { --dx: -16px; --dy: 30px; --r: -40deg; }
+.dspin-piece--c    { --dx: 1px;   --dy: 36px; --r: 12deg; }
+.dspin-piece--r    { --dx: 16px;  --dy: 30px; --r: 38deg; }
+.dspin-piece--roof { --dx: -10px; --dy: 26px; --r: -25deg; }
+
+/* trayectoria de las astillas */
+.dspin-chips rect:nth-child(1) { --cx: -10px; --cu: -10px; --cy: 14px; }
+.dspin-chips rect:nth-child(2) { --cx: 8px;   --cu: -12px; --cy: 16px; }
+.dspin-chips rect:nth-child(3) { --cx: -16px; --cu: -6px;  --cy: 22px; }
+.dspin-chips rect:nth-child(4) { --cx: 14px;  --cu: -8px;  --cy: 24px; }
+.dspin-chips rect:nth-child(5) { --cx: 3px;   --cu: -14px; --cy: 18px; }
+
+/* ==========================================================================
+   Asignación de animaciones
+   Línea de tiempo (en % del ciclo):
+     12% golpe 1 (piso 3 + techo)   30% golpe 2 (piso 2)   48% golpe 3 (piso 1)
+     50–66% nube de polvo           66–72% se retiran escombros
+     72/80/88% se reconstruyen pisos 1, 2 y 3
+   ========================================================================== */
+.dspin-scene  { animation: dspin-shake  var(--dspin-dur) linear infinite; }
+.dspin-boom   { animation: dspin-boom   var(--dspin-dur) ease-in-out infinite; }
+.dspin-stick  { animation: dspin-stick  var(--dspin-dur) ease-in-out infinite; }
+.dspin-bucket { animation: dspin-bucket var(--dspin-dur) ease-in-out infinite; }
+
+.dspin-floor-1 { animation: dspin-build-1 var(--dspin-dur) linear infinite; }
+.dspin-floor-2 { animation: dspin-build-2 var(--dspin-dur) linear infinite; }
+.dspin-floor-3 { animation: dspin-build-3 var(--dspin-dur) linear infinite; }
+
+.dspin-floor-1 .dspin-piece { animation: dspin-crumble-1 var(--dspin-dur) linear infinite; }
+.dspin-floor-2 .dspin-piece { animation: dspin-crumble-2 var(--dspin-dur) linear infinite; }
+.dspin-floor-3 .dspin-piece { animation: dspin-crumble-3 var(--dspin-dur) linear infinite; }
+
+.dspin-rubble     { animation: dspin-rubble   var(--dspin-dur) ease-out infinite; }
+.dspin-hit        { animation: dspin-hitpos   var(--dspin-dur) linear infinite; }
+.dspin-puff       { animation: dspin-puff     var(--dspin-dur) ease-out infinite; }
+.dspin-chips rect { animation: dspin-chip     var(--dspin-dur) linear infinite; }
+.dspin-dust-big   { animation: dspin-dust-big var(--dspin-dur) ease-out infinite; }
+
+.dspin-smoke circle { animation: dspin-smoke 1.4s ease-out infinite; }
+.dspin-smoke circle:nth-child(2) { animation-delay: 0.7s; }
+
+/* ==========================================================================
+   Keyframes — brazo de la excavadora
+   ========================================================================== */
+@keyframes dspin-boom {
+  0%   { transform: rotate(0deg); }
+  8%   { transform: rotate(-25deg); animation-timing-function: cubic-bezier(.7, 0, 1, .5); }
+  12%  { transform: rotate(-8deg); }
+  14%  { transform: rotate(-10deg); }
+  20%  { transform: rotate(-20deg); }
+  26%  { transform: rotate(-10deg); animation-timing-function: cubic-bezier(.7, 0, 1, .5); }
+  30%  { transform: rotate(8deg); }
+  32%  { transform: rotate(6deg); }
+  38%  { transform: rotate(-5deg); }
+  44%  { transform: rotate(0deg); animation-timing-function: cubic-bezier(.7, 0, 1, .5); }
+  48%  { transform: rotate(20deg); }
+  50%  { transform: rotate(18deg); }
+  58%  { transform: rotate(6deg); }
+  64%, 100% { transform: rotate(0deg); }
+}
+
+@keyframes dspin-stick {
+  0%   { transform: rotate(0deg); }
+  8%   { transform: rotate(-20deg); animation-timing-function: cubic-bezier(.7, 0, 1, .5); }
+  12%  { transform: rotate(-40deg); }
+  14%  { transform: rotate(-38deg); }
+  20%  { transform: rotate(-25deg); }
+  26%  { transform: rotate(-15deg); animation-timing-function: cubic-bezier(.7, 0, 1, .5); }
+  30%  { transform: rotate(-38deg); }
+  32%  { transform: rotate(-36deg); }
+  38%  { transform: rotate(-25deg); }
+  44%  { transform: rotate(-15deg); animation-timing-function: cubic-bezier(.7, 0, 1, .5); }
+  48%  { transform: rotate(-35deg); }
+  50%  { transform: rotate(-33deg); }
+  58%  { transform: rotate(-12deg); }
+  64%, 100% { transform: rotate(0deg); }
+}
+
+@keyframes dspin-bucket {
+  0%   { transform: rotate(0deg); }
+  8%   { transform: rotate(30deg); animation-timing-function: cubic-bezier(.7, 0, 1, .5); }
+  12%  { transform: rotate(40deg); }
+  14%  { transform: rotate(38deg); }
+  20%  { transform: rotate(30deg); }
+  26%  { transform: rotate(22deg); animation-timing-function: cubic-bezier(.7, 0, 1, .5); }
+  30%  { transform: rotate(26deg); }
+  32%  { transform: rotate(25deg); }
+  38%  { transform: rotate(24deg); }
+  44%  { transform: rotate(14deg); animation-timing-function: cubic-bezier(.7, 0, 1, .5); }
+  48%  { transform: rotate(14deg); }
+  50%  { transform: rotate(13deg); }
+  58%  { transform: rotate(6deg); }
+  64%, 100% { transform: rotate(0deg); }
+}
+
+/* temblor de la escena en cada impacto */
+@keyframes dspin-shake {
+  0%, 11.9%, 14%, 29.9%, 32%, 47.9%, 50%, 100% { transform: translate(0, 0); }
+  12.5% { transform: translate(0, 1.2px); }
+  13.2% { transform: translate(.8px, -.6px); }
+  30.5% { transform: translate(0, 1.2px); }
+  31.2% { transform: translate(-.8px, -.6px); }
+  48.5% { transform: translate(0, 1.6px); }
+  49.2% { transform: translate(.8px, -.8px); }
+}
+
+/* ==========================================================================
+   Keyframes — derrumbe de cada piso (los trozos tiemblan y caen)
+   ========================================================================== */
+@keyframes dspin-crumble-3 {
+  0%, 11.9% { transform: none; opacity: 1; }
+  12.6% { transform: translate(1.2px, .6px); opacity: 1; }
+  13.4% { transform: translate(-.8px, .4px); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  22%, 87.9% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; }
+  88%, 100% { transform: none; opacity: 1; }
+}
+@keyframes dspin-crumble-2 {
+  0%, 29.9% { transform: none; opacity: 1; }
+  30.6% { transform: translate(1.2px, .6px); opacity: 1; }
+  31.4% { transform: translate(-.8px, .4px); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  40%, 79.9% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; }
+  80%, 100% { transform: none; opacity: 1; }
+}
+@keyframes dspin-crumble-1 {
+  0%, 47.9% { transform: none; opacity: 1; }
+  48.6% { transform: translate(1.2px, .6px); opacity: 1; }
+  49.4% { transform: translate(-.8px, .4px); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  58%, 71.9% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; }
+  72%, 100% { transform: none; opacity: 1; }
+}
+
+/* reconstrucción: cada piso "crece" desde su base */
+@keyframes dspin-build-1 {
+  0%, 71.9% { transform: scaleY(1); }
+  72% { transform: scaleY(0); animation-timing-function: cubic-bezier(.3, 1.4, .6, 1); }
+  78%, 100% { transform: scaleY(1); }
+}
+@keyframes dspin-build-2 {
+  0%, 79.9% { transform: scaleY(1); }
+  80% { transform: scaleY(0); animation-timing-function: cubic-bezier(.3, 1.4, .6, 1); }
+  86%, 100% { transform: scaleY(1); }
+}
+@keyframes dspin-build-3 {
+  0%, 87.9% { transform: scaleY(1); }
+  88% { transform: scaleY(0); animation-timing-function: cubic-bezier(.3, 1.4, .6, 1); }
+  94%, 100% { transform: scaleY(1); }
+}
+
+/* montón de escombros que crece con cada golpe y luego se retira */
+@keyframes dspin-rubble {
+  0%, 13% { transform: scaleY(0); }
+  20%, 31% { transform: scaleY(.4); }
+  38%, 49% { transform: scaleY(.7); }
+  57%, 66% { transform: scaleY(1); }
+  72%, 100% { transform: scaleY(0); }
+}
+
+/* ==========================================================================
+   Keyframes — polvo y astillas en el punto de impacto
+   ========================================================================== */
+@keyframes dspin-hitpos {
+  0%, 29.9%   { transform: translate(126px, 47px); }
+  30%, 47.9%  { transform: translate(128px, 65px); }
+  48%, 100%   { transform: translate(128px, 83px); }
+}
+
+@keyframes dspin-puff {
+  0%, 11.9% { transform: scale(0); opacity: 0; }
+  12%   { transform: scale(.3); opacity: .9; }
+  21%   { transform: translate(0, -6px) scale(1.25); opacity: 0; }
+  29.9% { transform: scale(0); opacity: 0; }
+  30%   { transform: scale(.3); opacity: .9; }
+  39%   { transform: translate(0, -6px) scale(1.25); opacity: 0; }
+  47.9% { transform: scale(0); opacity: 0; }
+  48%   { transform: scale(.3); opacity: .9; }
+  57%   { transform: translate(0, -6px) scale(1.25); opacity: 0; }
+  100%  { transform: scale(0); opacity: 0; }
+}
+
+@keyframes dspin-chip {
+  0%, 11.9% { transform: translate(0, 0); opacity: 0; }
+  12%   { transform: translate(0, 0); opacity: 1; }
+  15%   { transform: translate(calc(var(--cx) * .5), var(--cu)) rotate(120deg); opacity: 1; }
+  20%   { transform: translate(var(--cx), var(--cy)) rotate(260deg); opacity: 0; }
+  29.9% { transform: translate(0, 0); opacity: 0; }
+  30%   { transform: translate(0, 0); opacity: 1; }
+  33%   { transform: translate(calc(var(--cx) * .5), var(--cu)) rotate(120deg); opacity: 1; }
+  38%   { transform: translate(var(--cx), var(--cy)) rotate(260deg); opacity: 0; }
+  47.9% { transform: translate(0, 0); opacity: 0; }
+  48%   { transform: translate(0, 0); opacity: 1; }
+  51%   { transform: translate(calc(var(--cx) * .5), var(--cu)) rotate(120deg); opacity: 1; }
+  56%   { transform: translate(var(--cx), var(--cy)) rotate(260deg); opacity: 0; }
+  100%  { transform: translate(var(--cx), var(--cy)); opacity: 0; }
+}
+
+/* gran nube de polvo tras el derrumbe final */
+@keyframes dspin-dust-big {
+  0%, 48.5% { transform: translate(147px, 94px) scale(0); opacity: 0; }
+  51%  { transform: translate(147px, 92px) scale(.55); opacity: .9; }
+  68%  { transform: translate(147px, 84px) scale(1.5); opacity: 0; }
+  100% { transform: translate(147px, 84px) scale(1.5); opacity: 0; }
+}
+
+/* humo del escape */
+@keyframes dspin-smoke {
+  0%   { transform: translate(0, 0) scale(.5); opacity: .7; }
+  100% { transform: translate(-7px, -14px) scale(1.7); opacity: 0; }
+}
+
+@keyframes dspin-dots {
+  0%, 60%, 100% { opacity: .2; }
+  30% { opacity: 1; }
+}
+
+/* pausa (prop `paused` del componente React) */
+.dspin--paused,
+.dspin--paused * { animation-play-state: paused !important; }
+
+/* accesibilidad: con "reducir movimiento" se quita el temblor y las astillas */
+@media (prefers-reduced-motion: reduce) {
+  .dspin-scene { animation: none; }
+  .dspin-chips { display: none; }
+}
